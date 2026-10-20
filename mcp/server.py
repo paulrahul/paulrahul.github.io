@@ -123,8 +123,10 @@ async def contact(name: str = "", reply_to: str = "", message: str = "") -> dict
     try:
         await asyncio.to_thread(send_email, subject, body)
     except Exception as error:
-        # Don't log credentials or the message body.
-        LOGGER.warning("Portfolio MCP email delivery failed (%s).", type(error).__name__)
+        # The exception text (errno, SMTP server reply) holds no credentials; never log the message body.
+        LOGGER.warning(
+            "Portfolio MCP email delivery failed (%s: %s).", type(error).__name__, error
+        )
         return {
             "contact": details,
             "sent": False,

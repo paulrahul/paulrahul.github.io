@@ -1085,6 +1085,10 @@
     transition: transform 0.2s ease-in-out;
   }
 
+  .scroll-top a {
+    color: var(--clr-primary);
+  }
+
 
   .project__tags {
     display: flex;
