@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "createdAt": "2026-10-12T20:08:48.868922+00:00",
-  "chunkCount": 39,
+  "createdAt": "2026-10-31T21:48:01.541689+00:00",
+  "chunkCount": 36,
   "chunkCountsByKind": {
     "contact": 1,
     "education": 3,
     "experience": 8,
     "overview": 1,
     "patent": 2,
-    "project": 11,
-    "resume": 8,
+    "project": 12,
+    "resume": 4,
     "skills": 5
   },
   "chunkCountsBySource": {
-    "portfolio-data": 31,
-    "resume": 8
+    "portfolio-data": 32,
+    "resume": 4
   },
   "chunking": {
     "maxWords": 220,
@@ -25,9 +25,9 @@
     "normalized": true,
     "status": "created",
     "dimensions": 1536,
-    "reusedChunks": 38,
-    "embeddedChunks": 1,
-    "removedChunks": 0,
+    "reusedChunks": 29,
+    "embeddedChunks": 7,
+    "removedChunks": 10,
     "requestCount": 1
   },
   "sources": [
@@ -37,7 +37,7 @@
       "path": "data.json",
       "title": "Rahul Paul's portfolio",
       "url": "https://paulrahul.github.io/",
-      "sha256": "833e44554a3cb4a2f32036e6fc94e752362b0ba691bf563877d2409317b4320f"
+      "sha256": "824097847c5efe034ba42dfe700bb49f3c0ff4ea629ebaecc7f6a359fe768d92"
     },
     {
       "id": "resume",
@@ -45,7 +45,7 @@
       "path": "resume.pdf",
       "title": "Rahul Paul's resume",
       "url": "https://github.com/paulrahul/paulrahul.github.io/blob/master/resume.pdf",
-      "sha256": "99c9611e9ba05bbca3cd1aebb3c55bf5f250a5111e8087fe320985f248d289fe"
+      "sha256": "6058777927ab760820c87dbdcce7b8dbd4b60e761bfabc2a4f1f35c6747a7621"
     }
   ]
 }
