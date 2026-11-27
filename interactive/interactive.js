@@ -3,8 +3,8 @@
 // Interactive profile: a branching walk through data.json, with free-form
 // questions answered by the same API as the portfolio chatbot.
 ;(() => {
-	// const CHAT_API_URL = 'https://portfolio-chatbot-kohl.vercel.app/api/chat'
-	const CHAT_API_URL = 'http://localhost:8000/api/chat'
+	const CHAT_API_URL = 'https://portfolio-chatbot-kohl.vercel.app/api/chat'
+	// const CHAT_API_URL = 'http://localhost:8000/api/chat'
 
 	const DATA_URL = '../data.json'
 	const IMAGE_BASE = '../img/'
