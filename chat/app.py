@@ -31,6 +31,7 @@ DEFAULT_ALLOWED_ORIGINS = (
 
 class ChatRequest(BaseModel):
     question: Annotated[str, Field(min_length=1, max_length=1_000)]
+    followUps: bool = False
 
 
 class SourceResponse(BaseModel):
@@ -47,6 +48,7 @@ class ChatResponse(BaseModel):
     answer: str
     relevant: bool
     sources: list[SourceResponse]
+    followUps: list[str] = []
 
 
 def _allowed_origins() -> list[str]:
@@ -110,6 +112,7 @@ def create_app(*, service: RagService | None = None) -> FastAPI:
             result = await request.app.state.rag_service.ask(
                 payload.question,
                 limit=top_k,
+                follow_ups=payload.followUps,
             )
             return ChatResponse(**result.to_dict())
         except RuntimeError as error:

@@ -43,6 +43,12 @@ NO_RELEVANT_INFORMATION = (
 MAX_ANSWER_TOKENS = 1_000
 GENERATION_ATTEMPTS = 2
 MAX_AGENT_TURNS = 4
+MAX_FOLLOW_UPS = 3
+FOLLOW_UP_PROMPT = """You suggest follow-up questions for a visitor exploring Rahul Paul's portfolio.
+Given the visitor's question and portfolio excerpts, return a JSON array of up to 3 short follow-up
+questions (each at most 8 words) the visitor might ask next about Rahul. Base them only on the excerpts,
+do not repeat the original question, and phrase them as the visitor would (for example "What did he build with Flutter?").
+Return only the JSON array, nothing else."""
 LOGGER = logging.getLogger(__name__)
 
 
@@ -142,12 +148,14 @@ class RagResult:
     answer: str
     relevant: bool
     sources: list[RetrievedChunk]
+    follow_ups: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "answer": self.answer,
             "relevant": self.relevant,
             "sources": [source.source() for source in self.sources],
+            "followUps": list(self.follow_ups),
         }
 
 
@@ -332,7 +340,48 @@ class RagService:
     def _contains_generation_artifact(answer: str) -> bool:
         return bool(re.search(r"\)\s*skip(?:\.|\b)", answer, flags=re.IGNORECASE))
 
-    async def ask(self, question: str, *, limit: int = 8) -> RagResult:
+    async def _generate_follow_ups(
+        self,
+        question: str,
+        sources: list[RetrievedChunk],
+    ) -> list[str]:
+        """Best-effort follow-up suggestions; failures never block the answer."""
+        context = "\n\n".join(
+            f"[{source.heading}; {source.title}]\n{source.text}" for source in sources[:6]
+        )
+        try:
+            response = await self._get_client().chat.completions.create(
+                model=self.answer_model,
+                messages=[
+                    {"role": "system", "content": FOLLOW_UP_PROMPT},
+                    {"role": "user", "content": f"Question: {question}\n\nExcerpts:\n{context}"},
+                ],
+                temperature=0.4,
+                max_tokens=200,
+            )
+            raw = (response.choices[0].message.content or "").strip()
+            match = re.search(r"\[.*\]", raw, flags=re.DOTALL)
+            items = json.loads(match.group(0)) if match else []
+        except Exception as error:  # noqa: BLE001 - suggestions are optional
+            LOGGER.info("Follow-up generation skipped: %s", error)
+            return []
+        if not isinstance(items, list):
+            return []
+        follow_ups: list[str] = []
+        for item in items:
+            if isinstance(item, str) and 0 < len(item.strip()) <= 120:
+                follow_ups.append(item.strip())
+            if len(follow_ups) == MAX_FOLLOW_UPS:
+                break
+        return follow_ups
+
+    async def ask(
+        self,
+        question: str,
+        *,
+        limit: int = 8,
+        follow_ups: bool = False,
+    ) -> RagResult:
         question = question.strip()
         if not question:
             raise ValueError("A question is required.")
@@ -367,8 +416,20 @@ class RagService:
                 sources=[],
             )
 
-        answer = await self._generate_answer(question, relevant)
-        return RagResult(answer=answer, relevant=True, sources=relevant)
+        if follow_ups:
+            answer, suggestions = await asyncio.gather(
+                self._generate_answer(question, relevant),
+                self._generate_follow_ups(question, relevant),
+            )
+        else:
+            answer = await self._generate_answer(question, relevant)
+            suggestions = []
+        return RagResult(
+            answer=answer,
+            relevant=True,
+            sources=relevant,
+            follow_ups=suggestions,
+        )
 
     async def close(self) -> None:
         await self._index.close()

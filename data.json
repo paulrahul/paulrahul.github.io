@@ -26,6 +26,7 @@
     {
       "title": "Serendipity",
       "tagline": "Find yourself in others' captures",
+      "summary": "Ever wondered if you're in the background of a stranger's photo? Serendipity helps you find those candid shots. He hand-coded it in 2021 and relaunched it with AI in 2026.",
       "images": ["serendipt.png", "serendipt1.png", "serendipt3.png"],
       "tags": [
         "social",
@@ -49,6 +50,7 @@
     {
       "title": "Saral",
       "tagline": "Technology made simple, so no one is left behind",
+      "summary": "Tech news explained simply enough for anyone to follow, in several languages. An AI agent writes and publishes every article, and he keeps a close eye on what each one costs to make.",
       "images": ["saral.png"],
       "tags": [
         "education",
@@ -76,6 +78,7 @@
       "title": "Nazarriya",
       "images": ["nr1.png"],
       "tagline": "Creating safe spaces for young men to grow, reflect, and redefine masculinity",
+      "summary": "A safe space where young men can talk through gender, sexuality and consent with a trained AI. It reached the technical round of UNICEF's Femtech call.",
       "tags": [
         "mobile",
         "femtech",
@@ -99,6 +102,7 @@
       "title": "WhatSongWasThat!",
       "images": ["whatsongwasthat.png", "whatsongwasthat1.png", "whatsongwasthat2.png"],
       "tagline": "Intelligent search and trends of personal music library",
+      "summary": "Search your own music library the way you'd describe it to a friend, like 'slow French songs with a female lead'. Spotify's API limits put it on hold.",
       "tags": [
         "ai",
         "music",
@@ -123,6 +127,7 @@
       "title": "Tagl",
       "images": ["tagl.webp"],
       "tagline": "Organize your digital life",
+      "summary": "A mix of tags, files and folders for everything you save, so shared links, notes and documents are quick to tag and easy to find later.",
       "tags": [
         "mobile",
         "share",
@@ -141,6 +146,7 @@
       {
       "title": "Our Half-lives",
       "tagline": "How quickly we forget breaking news",
+      "summary": "Pick a month and a region and see how fast big news fades: what dominated then, what's forgotten now, and what didn't exist yet.",
       "images": ["ourhalflives.png"],
       "tags": [
         "web",
@@ -165,6 +171,7 @@
       "title": "HaNe",
       "images": ["hane.jpg"],
       "tagline": "Utility Chrome extension for Hacker News",
+      "summary": "A Chrome extension and Telegram bot that show what Hacker News thinks about any article. It got a warm reception when he posted it on HN.",
       "tags": [
         "extension",
         "tool",
@@ -186,6 +193,7 @@
       "title": "Sutra",
       "images": ["sutra1.png"],
       "tagline": "The smarter browser history",
+      "summary": "Turns your browsing history into something useful: search it in plain language and spot your patterns, with everything staying on your own machine.",
       "tags": [
         "extension",
         "tool",
@@ -210,6 +218,7 @@
       "title": "Loopcart",
       "images": ["loopcart.png"],
       "tagline": "Smart, repeatable lists",
+      "summary": "A private, single-page app for the lists you keep coming back to, so you can sort and reuse them without starting over.",
       "tags": [
         "web",
         "privacy",
@@ -227,6 +236,7 @@
       "title": "Marko",
       "images": ["marko.png"],
       "tagline": "Edit Markdown in rich text",
+      "summary": "Open a Markdown file and edit it like a normal document, with a table of contents. It runs entirely in your browser.",
       "tags": [
         "tool",
         "markdown",
@@ -246,6 +256,7 @@
     {
       "title": "Personal Tools",
       "tagline": "Private tools I’ve built to help with my regular workflows",
+      "summary": "Small tools he built for his own routine: a job board that researches companies, an expense tracker, a German quiz game and a reading extension, several with AI inside.",
       "images": ["toolio.png", "berozgar.png", "spiel.png"],
       "tags": [
         "tool",
@@ -270,6 +281,7 @@
       "title": "Herlove",
       "images": ["herlove.png"],
       "tagline": "Celebrating maternal love worldwide",
+      "summary": "A place to hear lullabies and mothers' voice messages from around the world. It's paused for now.",
       "tags": ["web", "social", "people"],
       "stack": ["TypeScript", "React", "MySQL"],
       "liveUrl": "https://herlove.mooo.com/",
@@ -345,6 +357,7 @@
       "end": "present",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/6/66/Deepin_Icon_Theme_%E2%80%93_chronometer-pause.svg",
       "description": "Upskilling (technical and cultural) and exploring new avenues.",
+      "summary": "Since 2024 he's been learning on purpose: shipping two mobile apps, building AI tools, picking up dance and languages, and volunteering with a tech cooperative and visually impaired students.",
       "achievements": [
         "Learnt mobile development and launched 2 apps",
         "Have stayed updated with AI developments and developed several AI solutions",
@@ -370,6 +383,7 @@
       "location": "Berlin, Germany",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/9/93/Amazon_Web_Services_Logo.svg",
       "description": "Led core backend orchestration initiatives for AWS Glue and drove platform scalability.",
+      "summary": "At AWS Glue he ran the team behind the orchestration layer, retired AWS Data Pipeline, and led the first designs for job run queueing.",
       "achievements": [
         "Evaluated and scaled AWS Glue’s orchestration layer",
         "Led successful deprecation of AWS Data Pipeline (DPL)",
@@ -390,6 +404,7 @@
       "location": "Berlin, Germany",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nutanix_Logo.svg",
       "description": "Led multiple infrastructure teams and strategic cloud initiatives across geographies.",
+      "summary": "He led infrastructure for Nutanix's Xi Cloud with engineers in Berlin and the US, covering config, IP management and mini data centres, and helped grow the org.",
       "achievements": [
         "Led Nutanix Cloud (Xi) Infrastructure initiatives",
         "Managed 5–7 engineers across Berlin & US",
@@ -411,6 +426,7 @@
       "location": "Berlin, Germany",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nutanix_Logo.svg",
       "description": "Built and scaled teams delivering cloud infrastructure services.",
+      "summary": "He started Nutanix's distributed Xi Cloud team from scratch and stayed hands-on in Python and Go while running planning and delivery.",
       "achievements": [
         "Started and led distributed Xi Cloud engineering team",
         "Oversaw planning, design, code reviews, and delivery",
@@ -431,6 +447,7 @@
       "location": "Bangalore, India",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nutanix_Logo.svg",
       "description": "Led Acropolis VM Control Plane team and expanded ownership across hypervisor services.",
+      "summary": "He grew the Acropolis VM control plane team from 10 to 22 engineers, shipped features like UEFI and auditing, and kept it one of the best-rated teams internally.",
       "achievements": [
         "Scaled team from 10 to 22 engineers",
         "Delivered key features: UEFI, Auditing, Unified Publisher",
@@ -450,6 +467,7 @@
       "location": "Bangalore, India",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nutanix_Logo.svg",
       "description": "Technical lead for Uhura platform and DevOps adoption.",
+      "summary": "As tech lead for the Uhura platform he took it to more services and made DevOps and automation part of the team's daily work.",
       "achievements": [
         "Expanded Uhura platform across multiple services",
         "Introduced DevOps and automation practices",
@@ -469,6 +487,7 @@
       "location": "Bangalore, India",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Nutanix_Logo.svg",
       "description": "Founding engineer for multiple internal platforms and core systems.",
+      "summary": "His first years at Nutanix were about founding things: the Uhura VM management system, the IDF database platform, and frameworks for automation and API generation.",
       "achievements": [
         "Founded Uhura VM management system",
         "Led IDF database platform development",
@@ -488,6 +507,7 @@
       "location": "Hyderabad, India",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg",
       "description": "Worked on Google Workspace backend services and internal tools.",
+      "summary": "He built Admin Audit Logs for Google Workspace on BigTable and MapReduce, and trained other engineers on Google's internal tech.",
       "achievements": [
         "Developed Admin Audit Logs for Google Workspace",
         "Worked with BigTable, MapReduce, Protocol Buffers",
