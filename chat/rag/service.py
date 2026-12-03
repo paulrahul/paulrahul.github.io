@@ -49,6 +49,25 @@ Given the visitor's question and portfolio excerpts, return a JSON array of up t
 questions (each at most 8 words) the visitor might ask next about Rahul. Base them only on the excerpts,
 do not repeat the original question, and phrase them as the visitor would (for example "What did he build with Flutter?").
 Return only the JSON array, nothing else."""
+BLOCKS_PROMPT = """You turn a finished answer about Rahul Paul into a few visual blocks for an interactive page.
+Use only facts and links that are in the answer. Do not add, drop or soften anything, and keep any Markdown links exactly as written.
+Return only a JSON array of 1-5 blocks, in reading order, using these shapes:
+{"type": "status", "tone": "positive" | "neutral" | "negative", "title": "<at most 6 words>", "text": "<optional, at most 25 words>"}
+  for a direct yes/no or state answer, e.g. availability. Use it at most once, first.
+{"type": "facts", "items": [{"label": "<1-3 words>", "value": "<at most 8 words>"}]}
+  for 2-6 short attributes such as location, work mode, years or team size.
+{"type": "chips", "label": "<1-3 words>", "items": ["<1-3 words>", ...]}
+  for a list of 3-10 short parallel items such as role types, technologies or domains.
+{"type": "bullets", "items": ["<at most 25 words, Markdown links allowed>", ...]}
+  for 2-5 items that each need a sentence.
+{"type": "text", "text": "<at most 50 words, Markdown links allowed>"}
+  for anything that does not fit the shapes above.
+{"type": "refs", "kind": "project" | "company", "items": ["<exact project title or company name>", ...]}
+  when the answer names specific projects or companies; add it after the blocks that mention them.
+Prefer the most visual shape that fits. If the answer is a refusal or a single plain sentence, return []."""
+MAX_BLOCKS = 5
+BLOCK_TONES = {"positive", "neutral", "negative"}
+REF_KINDS = {"project", "company"}
 LOGGER = logging.getLogger(__name__)
 
 
@@ -149,6 +168,7 @@ class RagResult:
     relevant: bool
     sources: list[RetrievedChunk]
     follow_ups: list[str] = field(default_factory=list)
+    blocks: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -156,7 +176,73 @@ class RagResult:
             "relevant": self.relevant,
             "sources": [source.source() for source in self.sources],
             "followUps": list(self.follow_ups),
+            "blocks": list(self.blocks),
         }
+
+
+def _clean_text(value: Any, limit: int) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    return text if 0 < len(text) <= limit else None
+
+
+def _clean_list(values: Any, limit: int, max_items: int) -> list[str]:
+    if not isinstance(values, list):
+        return []
+    items = [item for item in (_clean_text(v, limit) for v in values) if item]
+    return items[:max_items]
+
+
+def clean_blocks(raw: Any) -> list[dict[str, Any]]:
+    """Keep only well-formed blocks of the known shapes; drop anything else."""
+    if not isinstance(raw, list):
+        return []
+    blocks: list[dict[str, Any]] = []
+    for block in raw:
+        if not isinstance(block, dict):
+            continue
+        kind = block.get("type")
+        cleaned: dict[str, Any] | None = None
+        if kind == "status":
+            title = _clean_text(block.get("title"), 60)
+            if title:
+                tone = block.get("tone") if block.get("tone") in BLOCK_TONES else "neutral"
+                cleaned = {"type": "status", "tone": tone, "title": title}
+                text = _clean_text(block.get("text"), 220)
+                if text:
+                    cleaned["text"] = text
+        elif kind == "facts":
+            items = []
+            for item in block.get("items") or []:
+                if isinstance(item, dict):
+                    label = _clean_text(item.get("label"), 30)
+                    value = _clean_text(item.get("value"), 80)
+                    if label and value:
+                        items.append({"label": label, "value": value})
+            if items:
+                cleaned = {"type": "facts", "items": items[:6]}
+        elif kind == "chips":
+            items = _clean_list(block.get("items"), 40, 10)
+            if items:
+                cleaned = {"type": "chips", "label": _clean_text(block.get("label"), 30) or "", "items": items}
+        elif kind == "bullets":
+            items = _clean_list(block.get("items"), 400, 5)
+            if items:
+                cleaned = {"type": "bullets", "items": items}
+        elif kind == "text":
+            text = _clean_text(block.get("text"), 600)
+            if text:
+                cleaned = {"type": "text", "text": text}
+        elif kind == "refs":
+            items = _clean_list(block.get("items"), 80, 6)
+            if items and block.get("kind") in REF_KINDS:
+                cleaned = {"type": "refs", "kind": block["kind"], "items": items}
+        if cleaned:
+            blocks.append(cleaned)
+        if len(blocks) == MAX_BLOCKS:
+            break
+    return blocks
 
 
 class RagService:
@@ -375,12 +461,34 @@ class RagService:
                 break
         return follow_ups
 
+    async def _generate_blocks(self, question: str, answer: str) -> list[dict[str, Any]]:
+        """Best-effort visual blocks built from the finished answer; failures fall back to text."""
+        if len(answer) < 120 and "\n" not in answer:
+            return []
+        try:
+            response = await self._get_client().chat.completions.create(
+                model=self.answer_model,
+                messages=[
+                    {"role": "system", "content": BLOCKS_PROMPT},
+                    {"role": "user", "content": f"Question: {question}\n\nAnswer:\n{answer}"},
+                ],
+                temperature=0.1,
+                max_tokens=600,
+            )
+            raw = (response.choices[0].message.content or "").strip()
+            match = re.search(r"\[.*\]", raw, flags=re.DOTALL)
+            return clean_blocks(json.loads(match.group(0)) if match else [])
+        except Exception as error:  # noqa: BLE001 - blocks are optional
+            LOGGER.info("Block generation skipped: %s", error)
+            return []
+
     async def ask(
         self,
         question: str,
         *,
         limit: int = 8,
         follow_ups: bool = False,
+        blocks: bool = False,
     ) -> RagResult:
         question = question.strip()
         if not question:
@@ -416,19 +524,24 @@ class RagService:
                 sources=[],
             )
 
-        if follow_ups:
-            answer, suggestions = await asyncio.gather(
-                self._generate_answer(question, relevant),
-                self._generate_follow_ups(question, relevant),
-            )
-        else:
+        async def answer_with_blocks() -> tuple[str, list[dict[str, Any]]]:
+            # Blocks are drawn from the answer itself, so they cannot add facts.
             answer = await self._generate_answer(question, relevant)
-            suggestions = []
+            return answer, (await self._generate_blocks(question, answer) if blocks else [])
+
+        async def no_follow_ups() -> list[str]:
+            return []
+
+        (answer, visual_blocks), suggestions = await asyncio.gather(
+            answer_with_blocks(),
+            self._generate_follow_ups(question, relevant) if follow_ups else no_follow_ups(),
+        )
         return RagResult(
             answer=answer,
             relevant=True,
             sources=relevant,
             follow_ups=suggestions,
+            blocks=visual_blocks,
         )
 
     async def close(self) -> None:

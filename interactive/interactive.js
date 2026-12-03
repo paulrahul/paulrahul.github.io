@@ -308,7 +308,7 @@
 			const response = await fetch(CHAT_API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ question: node.question, followUps: true }),
+				body: JSON.stringify({ question: node.question, followUps: true, blocks: true }),
 			})
 			const payload = await response.json().catch(() => ({}))
 			if (!response.ok) throw new Error(payload.detail || 'The assistant could not answer right now.')
@@ -317,6 +317,7 @@
 				? payload.followUps.filter((q) => typeof q === 'string' && q.trim()).slice(0, 3)
 				: []
 			node.sources = Array.isArray(payload.sources) ? payload.sources : []
+			node.blocks = Array.isArray(payload.blocks) ? payload.blocks : []
 			node.status = 'done'
 		} catch (error) {
 			node.status = 'error'
@@ -690,6 +691,109 @@
 		return groups.map((group) => makeCard({ front: body(h('div', { class: 'card__answer', html: group.map(blockHtml).join('') })) }))
 	}
 
+	/* ---------- visual blocks for chat answers ---------- */
+
+	const BLOCK_BUDGET = 380
+	const isText = (v) => typeof v === 'string' && v.trim() !== ''
+	const textList = (v) => (Array.isArray(v) ? v.filter(isText) : [])
+
+	// Projects and companies the answer names, matched to what this page can open.
+	function resolveRef(kind, name) {
+		const key = String(name).trim().toLowerCase()
+		if (kind === 'project') {
+			for (const title of lookup.projectIndex.keys()) {
+				if (title.toLowerCase() === key) return { label: title, open: () => openProject(title) }
+			}
+		} else if (kind === 'company') {
+			const id = `work/${slug(key)}`
+			if (nodes.has(id)) return { label: nodes.get(id).short, open: () => go(id) }
+		}
+		return null
+	}
+
+	// One block → { el, weight }, or null when it is malformed or empty.
+	function renderBlock(block) {
+		switch (block?.type) {
+			case 'status': {
+				if (!isText(block.title)) return null
+				const tone = ['positive', 'neutral', 'negative'].includes(block.tone) ? block.tone : 'neutral'
+				return {
+					weight: 90 + (block.text?.length || 0),
+					el: h(
+						'div',
+						{ class: `ablock-status ablock-status--${tone}` },
+						h('span', { class: 'ablock-status__dot', 'aria-hidden': 'true' }),
+						h('div', {}, h('p', { class: 'ablock-status__title', text: block.title }), isText(block.text) && h('p', { class: 'ablock-status__text', html: inlineMarkdown(block.text) })),
+					),
+				}
+			}
+			case 'facts': {
+				const items = (Array.isArray(block.items) ? block.items : []).filter((i) => isText(i?.label) && isText(i?.value))
+				if (!items.length) return null
+				return {
+					weight: 30 + items.length * 40,
+					el: h('dl', { class: 'ablock-facts' }, items.map((i) => h('div', { class: 'ablock-facts__item' }, h('dt', { text: i.label }), h('dd', { html: inlineMarkdown(i.value) })))),
+				}
+			}
+			case 'chips': {
+				const items = textList(block.items)
+				if (!items.length) return null
+				return {
+					weight: 50 + items.join('').length * 1.4,
+					el: h('div', { class: 'ablock' }, isText(block.label) && h('p', { class: 'card__label', text: block.label }), h('div', { class: 'chips ablock-chips' }, items.map((t) => h('span', { class: 'chip', text: t })))),
+				}
+			}
+			case 'bullets': {
+				const items = textList(block.items)
+				if (!items.length) return null
+				return {
+					weight: items.reduce((sum, t) => sum + t.length + 20, 0),
+					el: h('ul', { class: 'ablock-bullets' }, items.map((t) => h('li', { html: inlineMarkdown(t) }))),
+				}
+			}
+			case 'text':
+				if (!isText(block.text)) return null
+				return { weight: block.text.length, el: h('p', { class: 'ablock-text', html: inlineMarkdown(block.text) }) }
+			case 'refs': {
+				const refs = textList(block.items).map((name) => resolveRef(block.kind, name)).filter(Boolean)
+				if (!refs.length) return null
+				return {
+					weight: 50 + refs.length * 30,
+					el: h(
+						'div',
+						{ class: 'ablock' },
+						h('p', { class: 'card__label', text: block.kind === 'project' ? 'Open the project' : 'See the role' }),
+						h('div', { class: 'ablock-refs' }, refs.map((r) => h('button', { class: 'ablock-ref', type: 'button', html: `<span>${esc(r.label)}</span>${ICONS.next}`, onclick: r.open }))),
+					),
+				}
+			}
+			default:
+				return null
+		}
+	}
+
+	// Lays rendered blocks out across as few cards as fit; [] means fall back to text.
+	function blockCards(blocks) {
+		const rendered = blocks.map(renderBlock).filter(Boolean)
+		if (!rendered.length) return []
+		const groups = []
+		let group = []
+		let size = 0
+		rendered.forEach((block, i) => {
+			// A status line stays with the block after it.
+			const joined = i > 0 && rendered[i - 1].el.classList.contains('ablock-status') && group.length === 1
+			if (group.length && !joined && size + block.weight > BLOCK_BUDGET) {
+				groups.push(group)
+				group = []
+				size = 0
+			}
+			group.push(block.el)
+			size += block.weight
+		})
+		if (group.length) groups.push(group)
+		return groups.map((els) => makeCard({ front: body(h('div', { class: 'ablocks', 'data-fit': '' }, els)) }))
+	}
+
 	/* ---------- fitting content into fixed-height cards ---------- */
 
 	// Steps the font of [data-fit] text down until the card body stops overflowing.
@@ -697,7 +801,7 @@
 		const text = cardBody.querySelector('[data-fit]')
 		if (!text) return
 		text.style.fontSize = ''
-		const min = text.matches('.card__highlights') ? 12 : 13
+		const min = text.matches('.card__highlights, .ablocks') ? 12 : 13
 		let size = parseFloat(getComputedStyle(text).fontSize)
 		while (cardBody.clientHeight && cardBody.scrollHeight > cardBody.clientHeight + 1 && size > min) {
 			size -= 0.5
@@ -1057,7 +1161,8 @@
 			}
 			view.el.append(choices(node, [retry, ASK], { row: true }))
 		} else {
-			carousel = withCarousel(view, answerCards(node.answer), 0)
+			const visual = node.blocks?.length ? blockCards(node.blocks) : []
+			carousel = withCarousel(view, visual.length ? visual : answerCards(node.answer), 0)
 			view.el.append(choices(node, node.getOptions(), { row: true }))
 		}
 		carousel.mount()
