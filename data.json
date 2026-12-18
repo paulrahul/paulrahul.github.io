@@ -75,6 +75,52 @@
       ]
     },
     {
+      "title": "hev",
+      "tagline": "Compare AI coding agents on cost, speed and correctness",
+      "summary": "Runs AI coding agents like Aider, OpenCode and Pi on the same tasks and shows what each one costs, how long it takes and whether the result works. It's a work in progress.",
+      "images": ["hev.png"],
+      "tags": ["ai", "agent", "evals", "cli", "in progress"],
+      "stack": ["Python", "Anthropic API", "Javascript"],
+      "sourceUrl": "https://github.com/paulrahul/hev",
+      "description": [
+        "Work in progress",
+        "Benchmarks AI coding agents on identical tasks: token use, real cost, time and correctness",
+        "A local recording proxy logs every model call the same way, whichever agent is running",
+        "Shows where the money went: new prompt content, re-sent conversation, output, and what caching saved",
+        "Also runs real tasks on your own projects in an isolated git worktree",
+        "Dashboard and terminal reports with a one-line takeaway per chart"
+      ]
+    },
+    {
+      "title": "Dholki",
+      "tagline": "An app for Indian weddings (coming soon)",
+      "summary": "An app for Indian weddings, with AI features. It's a work in progress.",
+      "images": ["dholki.png"],
+      "tags": ["mobile", "ai", "culture", "in progress"],
+      "stack": ["Flutter", "FastAPI", "Claude"],
+      "liveUrl": "https://dholki.site",
+      "description": [
+        "Work in progress",
+        "An app for Indian weddings - coming soon!"
+      ]
+    },
+    {
+      "title": "Newsletter PDFs to web pages",
+      "tagline": "An automated pipeline that turns PDF newsletters into faithful web pages",
+      "summary": "For rahulgandhi.in, PDF newsletters are turned into web pages that are easier to read, interactive, searchable and ready for tags and feeds. He helped design the pipeline's architecture and reviewed its code.",
+      "images": ["newsletter.jpg"],
+      "tags": ["ai", "agent", "pipeline", "web"],
+      "stack": ["LLMs", "Python", "Anthropic SDK"],
+      "liveUrl": "https://rahulgandhi.in/newsletter",
+      "description": [
+        "Role: helped architect the pipeline and reviewed its code",
+        "Extracts every element and its metadata from the PDF accurately, then reproduces it faithfully as a web page",
+        "Uses different AI models for different stages",
+        "Automated, repeatable and journaled, with checks that verify each conversion",
+        "Makes the content more readable, interactive and SEO-ready, and opens the way for tagging and a better feeds page"
+      ]
+    },
+    {
       "title": "Nazarriya",
       "images": ["nr1.png"],
       "tagline": "Creating safe spaces for young men to grow, reflect, and redefine masculinity",

@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "createdAt": "2026-10-31T21:48:01.541689+00:00",
-  "chunkCount": 36,
+  "createdAt": "2026-12-18T17:42:44.771084+00:00",
+  "chunkCount": 39,
   "chunkCountsByKind": {
     "contact": 1,
     "education": 3,
     "experience": 8,
     "overview": 1,
     "patent": 2,
-    "project": 12,
+    "project": 15,
     "resume": 4,
     "skills": 5
   },
   "chunkCountsBySource": {
-    "portfolio-data": 32,
+    "portfolio-data": 35,
     "resume": 4
   },
   "chunking": {
@@ -25,9 +25,9 @@
     "normalized": true,
     "status": "created",
     "dimensions": 1536,
-    "reusedChunks": 29,
-    "embeddedChunks": 7,
-    "removedChunks": 10,
+    "reusedChunks": 36,
+    "embeddedChunks": 3,
+    "removedChunks": 0,
     "requestCount": 1
   },
   "sources": [
@@ -37,7 +37,7 @@
       "path": "data.json",
       "title": "Rahul Paul's portfolio",
       "url": "https://paulrahul.github.io/",
-      "sha256": "824097847c5efe034ba42dfe700bb49f3c0ff4ea629ebaecc7f6a359fe768d92"
+      "sha256": "551464eff7059464ee70235f6fde517b0ace99db1e927397f38822dfd5f52f18"
     },
     {
       "id": "resume",
